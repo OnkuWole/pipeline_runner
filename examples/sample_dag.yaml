@@ -1,0 +1,40 @@
+id: "sample_pipeline"
+
+tasks:
+  - id: "extract_data"
+    command: "echo Extracting data from source..."
+    retries: 2
+    retry_delay: 3
+
+  - id: "validate_data"
+    command: "echo Validating extracted data..."
+    retries: 1
+    retry_delay: 2
+
+  - id: "transform_data"
+    module: "examples/sample_tasks.go:TransformTask"
+    retries: 2
+    retry_delay: 5
+
+  - id: "generate_report"
+    module: "examples/sample_tasks.go:ReportTask"
+    retries: 1
+    retry_delay: 3
+
+  - id: "load_to_warehouse"
+    command: "echo Loading data to warehouse..."
+    retries: 3
+    retry_delay: 10
+
+  - id: "send_notification"
+    command: "echo Sending completion notification..."
+    retries: 1
+    retry_delay: 2
+
+dependencies:
+  validate_data: ["extract_data"]
+  transform_data: ["validate_data"]
+  generate_report: ["transform_data"]
+  load_to_warehouse: ["transform_data"]
+  send_notification: ["generate_report", "load_to_warehouse"]
+

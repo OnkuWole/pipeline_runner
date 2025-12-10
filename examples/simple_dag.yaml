@@ -1,0 +1,16 @@
+id: "simple_demo"
+
+tasks:
+  - id: "hello"
+    command: "echo Hello from Pipeline Runner!"
+    retries: 0
+    retry_delay: 1
+
+  - id: "world"
+    command: "echo World of DAG orchestration!"
+    retries: 0
+    retry_delay: 1
+
+dependencies:
+  world: ["hello"]
+

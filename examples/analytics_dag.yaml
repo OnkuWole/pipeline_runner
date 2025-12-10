@@ -1,0 +1,40 @@
+id: "analytics_pipeline"
+
+tasks:
+  - id: "fetch_raw_data"
+    command: "echo Fetching raw data from API..."
+    retries: 3
+    retry_delay: 5
+
+  - id: "clean_data"
+    module: "examples/sample_tasks.go:CleanupTask"
+    retries: 2
+    retry_delay: 3
+
+  - id: "compute_metrics"
+    module: "examples/sample_tasks.go:AnalyticsTask"
+    retries: 2
+    retry_delay: 5
+
+  - id: "generate_charts"
+    command: "echo Generating visualization charts..."
+    retries: 1
+    retry_delay: 2
+
+  - id: "export_dashboard"
+    command: "echo Exporting to dashboard..."
+    retries: 2
+    retry_delay: 4
+
+  - id: "archive_results"
+    command: "echo Archiving processed results..."
+    retries: 1
+    retry_delay: 3
+
+dependencies:
+  clean_data: ["fetch_raw_data"]
+  compute_metrics: ["clean_data"]
+  generate_charts: ["compute_metrics"]
+  export_dashboard: ["generate_charts"]
+  archive_results: ["export_dashboard"]
+
